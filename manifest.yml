@@ -26,9 +26,9 @@ modules:
   jira:workflowValidator:
     - key: thirty-close-gate
       name: Thirty · data request is answered
-      description: Blocks the transition until the search is current, every finding has
-        a decision, withheld items have reasons, the response pack is posted and
-        a second person approved it.
+      description: Blocks the transition until the search is current, every finding
+        has a decision, withheld items have reasons, the response pack is posted
+        and a second person approved it.
       function: close-gate
   trigger:
     - key: thirty-on-update
@@ -42,8 +42,9 @@ modules:
   rovo:agent:
     - key: thirty-agent
       name: Thirty
-      description: Tracks data subject requests in Jira, finds the person across projects and drafts
-        replies. People make every disclose or withhold decision.
+      description: Tracks data subject requests in Jira, finds the person across
+        projects and drafts replies. People make every disclose or withhold
+        decision.
       icon: resource:static;icon.svg
       prompt: resource:prompts;agent.md
       conversationStarters:
