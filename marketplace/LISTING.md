@@ -52,3 +52,11 @@ Only members of the privacy team group (set by a Jira admin) can open requests, 
 - Scopes: read:jira-work (search and read issues), write:jira-work (post the internal pack comment), read:jira-user (find the person's accounts, check group membership), storage:app.
 - Access control: privacy team group checked on every action; admin settings only in Jira admin.
 - Data deletion: uninstalling the app deletes its storage after Atlassian's retention period.
+
+## Entered in the Make-public wizard (Dec 8), stopped before Submit
+- Page design: Hero & highlights, banner hero = assets/hero.png, highlights 1–3 = assets/highlight-1..3.png
+  - Titles: "Find the person in every Jira project" / "It can't close until it's answered" / "Every legal deadline in one place"
+- Version: release summary "First public release: legal clocks, cross-project sweep, close gate, Rovo agent"
+- License: Commercial – no charge (package.json says MIT but the repo has no LICENSE file; TERMS.md is the EULA)
+- App version supported: No (solo developer; support link is GitHub issues)
+- Documentation README.md, customer terms TERMS.md, privacy PRIVACY.md

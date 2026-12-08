@@ -39,8 +39,8 @@ export function clock(c, settings) {
 export function blockers(c, settings) {
   const out = [];
   if (!c) return out;
-  if (!c.sweptAt) out.push('Run a sweep.');
-  else if (c.sweptFingerprint !== fingerprint(c.identifiers)) out.push('Identifiers changed since the last sweep: run it again.');
+  if (!c.sweptAt) out.push('Search Jira for the person.');
+  else if (c.sweptFingerprint !== fingerprint(c.identifiers)) out.push('Identifiers changed since the last search: search again.');
   const options = settings.decisions[c.type] || [];
   const undecided = (c.findings || []).filter((f) => !c.decisions?.[f.id]);
   if (undecided.length) out.push(`${undecided.length} finding${undecided.length === 1 ? '' : 's'} still need a decision.`);
@@ -54,9 +54,41 @@ export function blockers(c, settings) {
   return out;
 }
 
+/** Plain words for the clock, e.g. "6 days overdue". */
+export function daysPhrase(k) {
+  if (k.state === 'closed') return 'closed';
+  if (k.daysLeft < 0) return `${-k.daysLeft} day${k.daysLeft === -1 ? '' : 's'} overdue`;
+  if (k.daysLeft === 0) return 'due today';
+  return `${k.daysLeft} day${k.daysLeft === 1 ? '' : 's'} left`;
+}
+
+/** The path to Done as ordered steps; the first one not done is the next thing to do. */
+export function steps(c, settings) {
+  if (!c) return [];
+  const options = settings.decisions[c.type] || [];
+  const swept = !!c.sweptAt && c.sweptFingerprint === fingerprint(c.identifiers);
+  const total = (c.findings || []).length;
+  const undecided = (c.findings || []).filter((f) => !c.decisions?.[f.id]).length;
+  const missingReason = Object.values(c.decisions || {}).filter((d) => options.find((o) => o.id === d.decision)?.needsReason && !d.reason).length;
+  const packFresh = !!c.packPostedAt && !(c.decidedAt && c.decidedAt > c.packPostedAt);
+  const out = [
+    { id: 'sweep', label: 'Find the person in Jira', done: swept,
+      detail: !c.sweptAt ? 'Not run yet' : swept ? `${total} finding${total === 1 ? '' : 's'} in ${c.stats?.read ?? 0} issues` : 'Identifiers changed, search again' },
+    { id: 'decide', label: 'Decide on every finding', done: swept && !undecided && !missingReason,
+      detail: !c.sweptAt ? 'After the search' : undecided ? `${undecided} of ${total} left` : missingReason ? `${missingReason} need a reason` : total ? 'All decided' : 'Nothing to decide' },
+    { id: 'pack', label: 'Post the response pack', done: packFresh,
+      detail: !c.packPostedAt ? 'Not posted' : packFresh ? 'Posted' : 'Decisions changed, post it again' },
+  ];
+  if (settings.requireSecondApprover) {
+    const ok = !!c.approval && c.approval.at >= (c.packPostedAt || '');
+    out.push({ id: 'approve', label: 'Second person approves', done: ok, detail: ok ? 'Approved' : c.packPostedAt ? 'Someone other than the poster approves' : 'After the pack' });
+  }
+  return out;
+}
+
 export function view(c, settings) {
   if (!c) return null;
-  return { ...c, clock: clock(c, settings), blockers: blockers(c, settings), decisionOptions: settings.decisions[c.type], reasons: settings.reasons };
+  return { ...c, clock: clock(c, settings), blockers: blockers(c, settings), steps: steps(c, settings), decisionOptions: settings.decisions[c.type], reasons: settings.reasons };
 }
 
 export async function openCase({ issueKey, accountId, identifiers, type, regimeId, receivedAt }) {
@@ -113,7 +145,7 @@ export async function approve({ issueKey, accountId }) {
   const c = await getCase(issueKey);
   if (!c.packPostedAt) throw new Error('Post the response pack before approving.');
   if (settings.requireSecondApprover && (accountId === c.sweptBy || accountId === c.packPostedBy)) {
-    throw new Error('A second person must approve: you ran the sweep or posted the pack.');
+    throw new Error('A second person must approve: you ran the search or posted the pack.');
   }
   c.approval = { by: accountId, at: new Date().toISOString() };
   log(c, accountId, 'approved', '');
@@ -154,7 +186,7 @@ export async function listCases() {
     return {
       issueKey: c.issueKey, type: c.type, subject: mask(c.identifiers?.[0]), identifierCount: c.identifiers?.length || 0,
       receivedAt: c.receivedAt, findings: (c.findings || []).length, decided, sweptAt: c.sweptAt || null,
-      clock: clock(c, settings), blockers: blockers(c, settings),
+      clock: clock(c, settings), blockers: blockers(c, settings), steps: steps(c, settings),
     };
   }).sort((a, b) => (a.clock.state === 'closed') - (b.clock.state === 'closed') || a.clock.dueAt.localeCompare(b.clock.dueAt));
 }
@@ -222,7 +254,7 @@ export async function postPack({ issueKey, accountId, siteUrl }) {
 export function packText(c, settings) {
   const k = clock(c, settings);
   const label = (id) => (settings.decisions[c.type] || []).find((o) => o.id === id)?.label || 'Undecided';
-  const status = k.state === 'closed' ? `closed${c.closedAt ? ` on ${c.closedAt.slice(0, 10)}` : ''}` : `${k.state.replace('_', ' ')}, ${k.daysLeft} days left`;
+  const status = k.state === 'closed' ? `closed${c.closedAt ? ` on ${c.closedAt.slice(0, 10)}` : ''}` : `${k.state.replace('_', ' ')}, ${daysPhrase(k)}`;
   const counts = {};
   for (const f of c.findings) { const l = label(c.decisions[f.id]?.decision); counts[l] = (counts[l] || 0) + 1; }
   const lines = [

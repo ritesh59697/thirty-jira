@@ -45,6 +45,19 @@ render('banner', 1120, 548, `
   <div class="shot" style="width:430px">${`<img src="${img('panel-clock.png')}">`}</div>
 </div>`);
 
+// Hero (Marketplace page design: 960x600)
+render('hero', 960, 600, `
+<div style="display:flex;flex-direction:column;justify-content:center;height:100%;padding:56px 64px;gap:40px">
+  <div style="display:flex;align-items:center;gap:16px">${mark.replace('width="24" height="24"', 'width="52" height="52"')}<span class="display" style="font-size:44px">Thirty</span></div>
+  <div style="display:flex;gap:44px;align-items:flex-start">
+    <div style="width:380px;flex:none">
+      <div class="display" style="font-size:50px;line-height:1.05">${copy.tagline}</div>
+      <div style="margin-top:22px;font-size:19px;line-height:1.5;color:${c.muted}">${copy.bannerLine}</div>
+    </div>
+    <div class="shot" style="flex:1">${`<img src="${img('panel-clock.png')}">`}</div>
+  </div>
+</div>`);
+
 // Highlights
 copy.highlights.forEach((hl, i) => {
   const multi = hl.images.length > 1;

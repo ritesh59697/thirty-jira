@@ -26,7 +26,7 @@ modules:
   jira:workflowValidator:
     - key: thirty-close-gate
       name: Thirty · data request is answered
-      description: Blocks the transition until the sweep is current, every finding has
+      description: Blocks the transition until the search is current, every finding has
         a decision, withheld items have reasons, the response pack is posted and
         a second person approved it.
       function: close-gate
@@ -42,13 +42,13 @@ modules:
   rovo:agent:
     - key: thirty-agent
       name: Thirty
-      description: Tracks data subject requests in Jira, runs sweeps and drafts
+      description: Tracks data subject requests in Jira, finds the person across projects and drafts
         replies. People make every disclose or withhold decision.
       icon: resource:static;icon.svg
       prompt: resource:prompts;agent.md
       conversationStarters:
         - Which data requests are due this week?
-        - Sweep the data request on this issue
+        - Find the person on this issue across Jira
         - What still blocks closing this request?
         - Draft the reply for this request
       actions:
@@ -82,7 +82,7 @@ modules:
           required: true
           description: The Jira issue key of the data request, for example SUP-42.
     - key: sweep-request
-      name: Sweep a data request
+      name: Search Jira for a requester
       function: fn-sweep-request
       actionVerb: TRIGGER
       description: Searches all Jira projects for the requester's identifiers and

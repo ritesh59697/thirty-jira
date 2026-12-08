@@ -1,7 +1,7 @@
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { getSettings, saveSettings, assertPrivacyTeam } from './lib/settings';
-import { getCase, view, openCase, sweepCase, decide, extend, approve, postPack, listCases, blockers, packText, markClosed } from './lib/cases';
+import { getCase, view, openCase, sweepCase, decide, extend, approve, postPack, listCases, blockers, packText, markClosed, daysPhrase } from './lib/cases';
 
 const resolver = new Resolver();
 
@@ -107,7 +107,7 @@ export async function listRequests(payload, context) {
     const all = await listCases();
     const open = all.filter((c) => c.clock.state !== 'closed');
     if (!open.length) return `No open data requests. ${all.length} closed: ${all.map((c) => c.issueKey).join(', ') || 'none'}.`;
-    return open.map((c) => `${c.issueKey}: ${c.type} request (${c.subject}), ${c.clock.state.replace('_', ' ')}, due ${c.clock.dueAt.slice(0, 10)} (${c.clock.daysLeft} days left), ${c.findings} findings, ${c.decided} decided. ${c.blockers.length ? `Blocking close: ${c.blockers.join(' ')}` : 'Ready to close.'}`).join('\n');
+    return open.map((c) => `${c.issueKey}: ${c.type} request (${c.subject}), ${c.clock.state.replace('_', ' ')}, due ${c.clock.dueAt.slice(0, 10)} (${daysPhrase(c.clock)}), ${c.findings} findings, ${c.decided} decided. ${c.blockers.length ? `Blocking close: ${c.blockers.join(' ')}` : 'Ready to close.'}`).join('\n');
   });
 }
 

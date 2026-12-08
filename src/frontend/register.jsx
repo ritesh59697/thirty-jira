@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { DynamicTable, EmptyState, Inline, Link, Lozenge, ProgressBar, SectionMessage, Spinner, Stack, Text, Box, xcss } from '@forge/react';
-import { call, daysText, fmtDate, Stat, StateLozenge } from './shared';
+import { call, cap, daysText, fmtDate, Stat, StateLozenge } from './shared';
 
-const page = xcss({ padding: 'space.300', maxWidth: '1200px' });
+const page = xcss({ paddingBlock: 'space.200', maxWidth: '1200px' });
 
 function App() {
   const [cases, setCases] = useState(null);
@@ -10,30 +10,34 @@ function App() {
   useEffect(() => { call('listCases').then(setCases).catch((e) => setError(e.message)); }, []);
 
   let body;
-  if (error) body = <SectionMessage appearance="warning" title="Thirty"><Text>{error}</Text></SectionMessage>;
+  if (error) body = <SectionMessage appearance="error" title="Could not load data requests"><Text>{error}</Text></SectionMessage>;
   else if (!cases) body = <Inline alignInline="center"><Spinner label="Loading requests" /></Inline>;
   else if (!cases.length) {
-    body = <EmptyState header="No data requests yet" description="Open any Jira or JSM issue that holds a data subject request and start the clock from the Thirty panel." />;
+    body = <EmptyState header="No data requests yet" description="Open the Jira or JSM issue that holds the request and press Start the request in the Thirty panel." />;
   } else {
     const open = cases.filter((c) => c.clock.state !== 'closed');
     const count = (s) => open.filter((c) => c.clock.state === s).length;
     const head = { cells: [
       { key: 'req', content: 'Request', isSortable: true },
-      { key: 'who', content: 'Subject' },
+      { key: 'who', content: 'Who is asking' },
       { key: 'due', content: 'Due', isSortable: true },
       { key: 'time', content: 'Time used' },
-      { key: 'work', content: 'Decided' },
-      { key: 'gate', content: 'Can close?' },
+      { key: 'work', content: 'Findings decided' },
+      { key: 'gate', content: 'Next step' },
     ] };
     const rows = cases.map((c) => ({
       key: c.issueKey,
       cells: [
-        { key: 'req', content: <Stack space="space.050"><Link href={`/browse/${c.issueKey}`}>{c.issueKey}</Link><Text size="small" color="color.text.subtle">{c.type}</Text></Stack> },
+        { key: 'req', content: <Stack space="space.050"><Link href={`/browse/${c.issueKey}`}>{c.issueKey}</Link><Text size="small" color="color.text.subtle">{cap(c.type)}</Text></Stack> },
         { key: 'who', content: <Text>{`${c.subject}${c.identifierCount > 1 ? ` +${c.identifierCount - 1}` : ''}`}</Text> },
         { key: 'due', content: <Stack space="space.050"><Inline space="space.100" alignBlock="center"><StateLozenge clock={c.clock} />{c.clock.state === 'closed' ? null : <Text>{daysText(c.clock)}</Text>}</Inline><Text size="small" color="color.text.subtle">{`${fmtDate(c.clock.dueAt)} · ${c.clock.regime.label}`}</Text></Stack> },
         { key: 'time', content: c.clock.state === 'closed' ? <Text color="color.text.subtlest">—</Text> : <ProgressBar value={c.clock.elapsed} ariaLabel={`Time used on ${c.issueKey}`} /> },
-        { key: 'work', content: <Text>{c.sweptAt ? `${c.decided} / ${c.findings}` : 'not swept'}</Text> },
-        { key: 'gate', content: c.clock.state === 'closed' ? <Lozenge>closed</Lozenge> : c.blockers.length ? <Lozenge appearance="moved">{`${c.blockers.length} to do`}</Lozenge> : <Lozenge appearance="success">ready</Lozenge> },
+        { key: 'work', content: <Text color={c.sweptAt ? 'color.text' : 'color.text.subtlest'}>{c.sweptAt ? `${c.decided} of ${c.findings}` : 'Not searched'}</Text> },
+        { key: 'gate', content: (() => {
+          if (c.clock.state === 'closed') return <Text color="color.text.subtlest">Done</Text>;
+          const next = c.steps.find((st) => !st.done);
+          return next ? <Text>{next.label}</Text> : <Lozenge appearance="success">Ready to close</Lozenge>;
+        })() },
       ],
     }));
     body = (
@@ -52,9 +56,7 @@ function App() {
   return (
     <Box xcss={page}>
       <Stack space="space.300">
-        <Stack space="space.050">
-          <Text color="color.text.subtle">Every access and erasure request, its legal deadline, and whether it can close.</Text>
-        </Stack>
+        <Text color="color.text.subtle">Every access and erasure request, its legal deadline and what is left before it can close.</Text>
         {body}
       </Stack>
     </Box>

@@ -49,6 +49,28 @@ export function Stat({ label, value, hint }) {
   );
 }
 
+/** Ordered path to Done. Done steps are quiet, the next one is highlighted. */
+export function StepList({ steps }) {
+  const next = steps.find((st) => !st.done);
+  return (
+    <Stack space="space.100">
+      {steps.map((st, i) => (
+        <Inline key={st.id} space="space.150" alignBlock="baseline">
+          <Box xcss={stepTag}>
+            {st.done ? <Lozenge appearance="success">Done</Lozenge> : st === next ? <Lozenge appearance="inprogress" isBold>Next</Lozenge> : <Lozenge>To do</Lozenge>}
+          </Box>
+          <Text weight={st === next ? 'semibold' : 'regular'} color={st.done ? 'color.text.subtle' : 'color.text'}>{`${i + 1}. ${st.label}`}</Text>
+          <Text size="small" color="color.text.subtlest">{st.detail}</Text>
+        </Inline>
+      ))}
+    </Stack>
+  );
+}
+
+const stepTag = xcss({ minWidth: '64px' });
+
+export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
 export function Row({ children, space = 'space.100' }) {
   return <Inline space={space} alignBlock="center" shouldWrap>{children}</Inline>;
 }
