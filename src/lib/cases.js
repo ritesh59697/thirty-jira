@@ -129,8 +129,7 @@ export async function markClosed(issueKey) {
 }
 
 /** All cases, newest first, for the register page and the agent. */
-export async function listCases() {
-  const settings = await getSettings();
+export async function allCases() {
   const out = [];
   let cursor;
   do {
@@ -140,6 +139,16 @@ export async function listCases() {
     page.results.forEach((r) => out.push(r.value));
     cursor = page.nextCursor;
   } while (cursor);
+  return out;
+}
+
+export async function saveCase(c) {
+  return put(c);
+}
+
+export async function listCases() {
+  const settings = await getSettings();
+  const out = await allCases();
   return out.map((c) => {
     const decided = Object.keys(c.decisions || {}).length;
     return {

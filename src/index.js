@@ -136,3 +136,5 @@ export async function draftResponse(payload, context) {
     return `Use these decided findings to draft the reply to the requester. Only items marked Disclose (or Erase) may be described; never quote withheld items.\n${packText(c, await getSettings())}`;
   });
 }
+
+export { reportAccounts } from './lib/privacy';

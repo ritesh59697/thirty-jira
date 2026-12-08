@@ -35,6 +35,10 @@ modules:
       function: on-update
       events:
         - avi:jira:updated:issue
+  scheduledTrigger:
+    - key: thirty-privacy-report
+      function: fn-privacy-report
+      interval: week
   rovo:agent:
     - key: thirty-agent
       name: Thirty
@@ -116,6 +120,8 @@ modules:
       handler: index.closeGate
     - key: on-update
       handler: index.onIssueUpdated
+    - key: fn-privacy-report
+      handler: index.reportAccounts
     - key: fn-list-requests
       handler: index.listRequests
     - key: fn-get-request
