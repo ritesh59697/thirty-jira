@@ -13,12 +13,12 @@ Paste these into the developer console → Marketplace listing. Images are in `m
 | Logo | `assets/logo.png` (144×144) |
 | Banner | `assets/banner.png` (1120×548) |
 | Highlights | `assets/highlight-1.png`, `-2`, `-3` (1840×900), titles and text below |
-| Documentation URL | `<repo>/blob/main/README.md` |
-| Privacy policy URL | `<repo>/blob/main/PRIVACY.md` |
-| EULA | `<repo>/blob/main/TERMS.md` |
-| Support | GitHub issues on `<repo>`; email riteshwork5969@gmail.com |
+| Documentation URL | `https://github.com/ritesh59697/thirty-jira/blob/main/README.md` |
+| Privacy policy URL | `https://github.com/ritesh59697/thirty-jira/blob/main/PRIVACY.md` |
+| EULA | `https://github.com/ritesh59697/thirty-jira/blob/main/TERMS.md` |
+| Support | https://github.com/ritesh59697/thirty-jira/issues; email riteshwork5969@gmail.com |
 
-`<repo>` is the public GitHub repository, created only after the user approves pushing.
+Repo: https://github.com/ritesh59697/thirty-jira
 
 ## Summary (short description)
 
