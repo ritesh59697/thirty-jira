@@ -1,0 +1,154 @@
+modules:
+  jira:issuePanel:
+    - key: thirty-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Thirty · data request
+      icon: resource:static;icon.svg
+  jira:globalPage:
+    - key: thirty-register
+      resource: register
+      resolver:
+        function: resolver
+      render: native
+      title: Thirty · data requests
+      icon: resource:static;icon.svg
+  jira:adminPage:
+    - key: thirty-admin
+      resource: admin
+      resolver:
+        function: resolver
+      render: native
+      title: Thirty settings
+      icon: resource:static;icon.svg
+  jira:workflowValidator:
+    - key: thirty-close-gate
+      name: Thirty · data request is answered
+      description: Blocks the transition until the sweep is current, every finding has
+        a decision, withheld items have reasons, the response pack is posted and
+        a second person approved it.
+      function: close-gate
+  trigger:
+    - key: thirty-on-update
+      function: on-update
+      events:
+        - avi:jira:updated:issue
+  rovo:agent:
+    - key: thirty-agent
+      name: Thirty
+      description: Tracks data subject requests in Jira, runs sweeps and drafts
+        replies. People make every disclose or withhold decision.
+      icon: resource:static;icon.svg
+      prompt: resource:prompts;agent.md
+      conversationStarters:
+        - Which data requests are due this week?
+        - Sweep the data request on this issue
+        - What still blocks closing this request?
+        - Draft the reply for this request
+      actions:
+        - list-requests
+        - get-request
+        - sweep-request
+        - draft-response
+  action:
+    - key: list-requests
+      name: List data requests
+      function: fn-list-requests
+      actionVerb: GET
+      description: Lists open data subject requests with their legal deadline, days
+        left, findings, decisions and what still blocks closing.
+      inputs:
+        scope:
+          title: Scope
+          type: string
+          required: false
+          description: Optional. Use "open" (default) to list only open requests.
+    - key: get-request
+      name: Get a data request
+      function: fn-get-request
+      actionVerb: GET
+      description: Returns one data subject request (by Jira issue key) with every
+        finding, its decision and reason, and what blocks closing.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the data request, for example SUP-42.
+    - key: sweep-request
+      name: Sweep a data request
+      function: fn-sweep-request
+      actionVerb: TRIGGER
+      description: Searches all Jira projects for the requester's identifiers and
+        verifies where each one appears. Does not decide anything.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the data request.
+    - key: draft-response
+      name: Draft a reply
+      function: fn-draft-response
+      actionVerb: GET
+      description: Returns the decided findings of a data request so a reply to the
+        requester can be drafted. Withheld items are listed by reason only.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the data request.
+  rovo:mcp:
+    - key: thirty-mcp
+      name: Thirty data requests
+      tools:
+        - list-requests
+        - get-request
+        - sweep-request
+        - draft-response
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: close-gate
+      handler: index.closeGate
+    - key: on-update
+      handler: index.onIssueUpdated
+    - key: fn-list-requests
+      handler: index.listRequests
+    - key: fn-get-request
+      handler: index.getRequest
+    - key: fn-sweep-request
+      handler: index.sweepRequest
+    - key: fn-draft-response
+      handler: index.draftResponse
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: register
+    path: src/frontend/register.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+  - key: static
+    path: static
+  - key: prompts
+    path: prompts
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+app:
+  id: ari:cloud:ecosystem::app/7c22d616-166a-4e39-ab63-87ee96296b9d
+  runtime:
+    name: nodejs22.x
+  rovo:
+    tag: thirty
+    description: Data subject requests in Jira, answered on time
+    keywords:
+      - privacy
+      - gdpr
+      - dsar

@@ -1,0 +1,23 @@
+{
+  "name": "thirty",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thirty: data subject requests, answered on time, from inside Jira.",
+  "main": "src/index.js",
+  "license": "MIT",
+  "scripts": {
+    "lint": "forge lint",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/kvs": "^2.1.3",
+    "@forge/react": "^12.6.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.1.0"
+  }
+}

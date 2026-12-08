@@ -1,0 +1,24 @@
+{
+  "tagline": "Data requests, answered on time.",
+  "bannerLine": "Thirty turns a GDPR or CCPA request in Jira into a clock, a sweep of every project, and a gate that keeps the issue open until it is truly answered.",
+  "highlights": [
+    {
+      "kicker": "Sweep",
+      "title": "Find the person in every project.",
+      "text": "One click searches all of Jira for the requester's email, phone and name, then reads each issue to show exactly where they appear, even in comments and in other formats.",
+      "images": ["panel-findings.png"]
+    },
+    {
+      "kicker": "Gate",
+      "title": "It can't close until it's answered.",
+      "text": "A workflow validator blocks Done until every finding has a decision, withheld items have a reason, the response pack is posted and a second person approves.",
+      "images": ["panel-clock.png", "gate.png"]
+    },
+    {
+      "kicker": "Register",
+      "title": "Every legal deadline in one place.",
+      "text": "GDPR, CCPA and DPDP clocks with extensions, set by your privacy team. See what is overdue, due soon or ready to close, and ask the Thirty agent in Rovo.",
+      "images": ["register.png"]
+    }
+  ]
+}

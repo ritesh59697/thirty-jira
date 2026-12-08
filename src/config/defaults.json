@@ -1,0 +1,41 @@
+{
+  "regimes": [
+    { "id": "gdpr", "label": "GDPR / UK GDPR", "days": 30, "extensionDays": 60, "basis": "Art. 12(3): one month, extendable by two further months" },
+    { "id": "ccpa", "label": "CCPA / CPRA (California)", "days": 45, "extensionDays": 45, "basis": "Cal. Civ. Code 1798.130: 45 days, extendable once by 45" },
+    { "id": "dpdp", "label": "DPDP Act (India)", "days": 90, "extensionDays": 0, "basis": "Set by your counsel under the DPDP Rules; edit on the admin page" }
+  ],
+  "defaultRegime": "gdpr",
+  "requestTypes": [
+    { "id": "access", "label": "Access (send me my data)" },
+    { "id": "erasure", "label": "Erasure (delete my data)" }
+  ],
+  "decisions": {
+    "access": [
+      { "id": "disclose", "label": "Disclose", "tone": "success" },
+      { "id": "withhold", "label": "Withhold", "tone": "moved", "needsReason": true },
+      { "id": "not_subject", "label": "Not about this person", "tone": "default" }
+    ],
+    "erasure": [
+      { "id": "erase", "label": "Erase", "tone": "removed" },
+      { "id": "retain", "label": "Retain", "tone": "moved", "needsReason": true },
+      { "id": "not_subject", "label": "Not about this person", "tone": "default" }
+    ]
+  },
+  "reasons": [
+    "Third-party personal data",
+    "Legal privilege",
+    "Ongoing legal claim or investigation",
+    "Legal or regulatory retention duty",
+    "Security information that would expose systems",
+    "Manifestly unfounded or excessive"
+  ],
+  "sweep": {
+    "pageSize": 50,
+    "maxIssues": 150,
+    "snippetRadius": 70,
+    "maxFindings": 400
+  },
+  "dueSoonDays": 7,
+  "requireSecondApprover": true,
+  "privacyGroup": ""
+}
